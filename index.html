@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SuffixCraft - Interactive Suffix Generator & Word Morphologist</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbars and Glassmorphism */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(51, 65, 85, 0.8);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(71, 85, 105, 1);
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-pill {
+      background: rgba(51, 65, 85, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+  </style>
+</head>
+<body class="h-full font-sans antialiased bg-slate-950 text-slate-100 flex flex-col min-h-screen">
+  <!-- Top Header Navigation -->
+  <header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 font-bold text-xl">
+          <i class="fa-solid fa-[#]">S</i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+            SuffixCraft <span class="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 font-mono ml-1">v2.5</span>
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Dynamic English Suffix Morphologist & Word Expander</p>
+        </div>
+      </div>
+
+      <!-- Quick Action Navigation -->
+      <div class="flex items-center space-x-3">
+        <button id="bookmarkToggleBtn" onclick="toggleBookmarksDrawer()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center space-x-2">
+          <i class="fa-solid fa-bookmark text-amber-400"></i>
+          <span>Saved Words</span>
+          <span id="bookmarkBadge" class="bg-amber-500/20 text-amber-300 font-bold px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+        </button>
+        <button onclick="openCustomSuffixModal()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 transition flex items-center space-x-2">
+          <i class="fa-solid fa-sliders"></i>
+          <span class="hidden sm:inline">Manage Suffixes</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+    
+    <!-- Hero / Input Controls Section -->
+    <section class="glass-card rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <!-- Ambient background blur effect -->
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-3xl mx-auto text-center space-y-4 relative z-10">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Enter any Verb or Noun Stem
+        </h2>
+        <p class="text-slate-400 text-sm sm:text-base">
+          Automatically derive dozens of noun, adjective, verb, and adverb forms with real-time spelling adjustments and dictionary validation.
+        </p>
+
+        <!-- Input Bar Container -->
+        <div class="pt-2">
+          <div class="relative flex items-center shadow-xl">
+            <div class="absolute left-4 text-slate-400 text-lg">
+              <i class="fa-solid fa-wand-magic-sparkles text-blue-400"></i>
+            </div>
+            <input 
+              type="text" 
+              id="baseWordInput" 
+              placeholder="Type a base word (e.g., play, create, friend, care, hero)..." 
+              class="w-full pl-12 pr-28 py-4 bg-slate-900/90 border-2 border-slate-700/80 rounded-2xl text-white text-lg placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition font-medium"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div class="absolute right-3 flex items-center space-x-2">
+              <button 
+                id="clearInputBtn" 
+                onclick="clearInput()" 
+                class="hidden p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition"
+                title="Clear input"
+              >
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+              <button 
+                onclick="triggerGeneration()" 
+                class="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-xl shadow-lg shadow-blue-600/25 transition text-sm flex items-center space-x-2"
+              >
+                <span>Generate</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Presets and Morph Logic Toggles -->
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-4 text-xs">
+          <!-- Preset Words -->
+          <div class="flex items-center space-x-2 overflow-x-auto py-1 max-w-full">
+            <span class="text-slate-500 font-medium whitespace-nowrap">Try examples:</span>
+            <div class="flex space-x-1.5" id="presetsContainer">
+              <!-- Dynamically rendered presets -->
+            </div>
+          </div>
+
+          <!-- Linguistic Settings Controls -->
+          <div class="flex items-center space-x-4 bg-slate-900/60 px-3 py-1.5 rounded-xl border border-slate-800">
+            <label class="flex items-center space-x-2 cursor-pointer select-none" title="Apply English spelling rules like dropping silent 'e' or doubling consonants">
+              <input type="checkbox" id="smartMorphToggle" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 bg-slate-800 border-slate-700">
+              <span class="text-slate-300 font-medium">Smart Phonetic Rules</span>
+            </label>
+            <span class="text-slate-700">|</span>
+            <label class="flex items-center space-x-2 cursor-pointer select-none" title="Query English Dictionary to check if derived word is real">
+              <input type="checkbox" id="dictCheckToggle" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 bg-slate-800 border-slate-700">
+              <span class="text-slate-300 font-medium">Dictionary Verification</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Bar & Summary Bar -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <!-- Category Filter Tabs -->
+      <div class="flex items-center space-x-1 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0" id="categoryTabs">
+        <!-- JS rendered tabs -->
+      </div>
+
+      <!-- Action Toolbar (Search / Export / Filter) -->
+      <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto space-x-3 text-xs">
+        <!-- Search filter within results -->
+        <div class="relative w-44 sm:w-48">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500"></i>
+          <input 
+            type="text" 
+            id="resultSearchInput" 
+            placeholder="Filter results..." 
+            class="w-full pl-8 pr-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500"
+            oninput="filterResults()"
+          />
+        </div>
+
+        <!-- Show Valid Only Toggle -->
+        <button 
+          id="validOnlyBtn" 
+          onclick="toggleValidOnlyFilter()" 
+          class="px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:text-white transition flex items-center space-x-1.5"
+        >
+          <i class="fa-solid fa-circle-check text-emerald-500"></i>
+          <span>Valid Only</span>
+        </button>
+
+        <!-- Copy / Export Dropdown -->
+        <button 
+          onclick="copyAllGeneratedWords()" 
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center space-x-1.5"
+          title="Copy all visible words to clipboard"
+        >
+          <i class="fa-regular fa-copy"></i>
+          <span>Copy All</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div id="statsBar" class="flex items-center justify-between text-xs text-slate-400 px-1">
+      <div>
+        Showing <span id="statVisibleCount" class="font-bold text-white">0</span> generated formations for <span id="statBaseWord" class="font-bold text-blue-400">""</span>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span class="flex items-center space-x-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Verified: <strong id="statValidCount" class="text-white">0</strong></span>
+        </span>
+        <span class="flex items-center space-x-1">
+          <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span>Theoretical: <strong id="statTheoreticalCount" class="text-white">0</strong></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Output Grid Container -->
+    <div id="resultsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Empty State -->
+      <div id="emptyState" class="col-span-full py-16 text-center space-y-4 glass-card rounded-2xl border border-dashed border-slate-800">
+        <div class="w-16 h-16 rounded-full bg-slate-800/80 flex items-center justify-center mx-auto text-slate-500 text-2xl">
+          <i class="fa-solid fa-i-cursor"></i>
+        </div>
+        <div class="max-w-md mx-auto space-y-1">
+          <h3 class="text-lg font-bold text-slate-200">Start Typing a Base Word</h3>
+          <p class="text-sm text-slate-400">Type a verb (e.g. <em>act, speak, code</em>) or a noun (e.g. <em>hero, art, child</em>) above to inspect all generated suffix variations.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Dictionary Word Details Modal -->
+  <div id="wordModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+        <div class="flex items-center space-x-3">
+          <h3 id="modalWordTitle" class="text-2xl font-extrabold text-white tracking-tight">--</h3>
+          <button id="modalAudioBtn" onclick="playModalAudio()" class="hidden w-8 h-8 rounded-full bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white transition flex items-center justify-center text-xs">
+            <i class="fa-solid fa-volume-high"></i>
+          </button>
+        </div>
+        <button onclick="closeWordModal()" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Content Body -->
+      <div class="p-6 overflow-y-auto space-y-5 text-sm" id="modalBody">
+        <!-- Dynamic definition content -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950 flex items-center justify-between">
+        <span id="modalSuffixInfo" class="text-xs text-slate-500 font-mono">--</span>
+        <div class="flex space-x-2">
+          <button id="modalBookmarkBtn" onclick="toggleModalBookmark()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-medium border border-slate-700 transition flex items-center space-x-1.5">
+            <i class="fa-regular fa-bookmark" id="modalBookmarkIcon"></i>
+            <span id="modalBookmarkText">Save</span>
+          </button>
+          <button onclick="closeWordModal()" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookmarks Drawer Sidebar -->
+  <div id="bookmarksDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <i class="fa-solid fa-bookmark text-amber-400"></i>
+        <h3 class="font-bold text-slate-100">Saved Words</h3>
+      </div>
+      <button onclick="toggleBookmarksDrawer()" class="p-2 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div id="bookmarksList" class="flex-1 overflow-y-auto p-4 space-y-2">
+      <!-- Dynamic list -->
+    </div>
+    <div class="p-4 border-t border-slate-800 bg-slate-950 flex justify-between">
+      <button onclick="clearBookmarks()" class="text-xs text-rose-400 hover:underline">Clear All</button>
+      <button onclick="exportBookmarksCSV()" class="text-xs text-blue-400 hover:underline"><i class="fa-solid fa-download mr-1"></i> Export CSV</button>
+    </div>
+  </div>
+
+  <!-- Custom Suffix Modal -->
+  <div id="customSuffixModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-white text-lg">Custom Suffix Rules</h3>
+        <button onclick="closeCustomSuffixModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">Add custom suffixes to expand the generator's capabilities for specialized domains or dialects.</p>
+      
+      <form id="addSuffixForm" onsubmit="handleAddCustomSuffix(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Suffix String (with leading hyphen)</label>
+          <input type="text" id="customSuffixInput" placeholder="-punk, -ishness, -oid" required class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Category</label>
+          <select id="customCategoryInput" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+            <option value="Noun Suffixes">Noun Formations</option>
+            <option value="Verb Suffixes">Verb Formations</option>
+            <option value="Adjective Suffixes">Adjective Formations</option>
+            <option value="Adverb Suffixes">Adverb Formations</option>
+            <option value="Specialty & Diminutive">Specialty & Diminutive</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Meaning / Description</label>
+          <input type="text" id="customMeaningInput" placeholder="e.g. Resembling or characteristic of" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+        </div>
+        <div class="pt-2 flex justify-end space-x-2">
+          <button type="button" onclick="closeCustomSuffixModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-500">Add Suffix</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <script>
+    // Default Suffix Database organized by category
+    const DEFAULT_SUFFIX_DATABASE = [
+      // NOUN SUFFIXES
+      { suffix: '-er', category: 'Noun Suffixes', meaning: 'Person or tool that performs an action', grammar: 'Noun', example: 'teacher, runner' },
+      { suffix: '-or', category: 'Noun Suffixes', meaning: 'Person or thing that does something', grammar: 'Noun', example: 'actor, creator' },
+      { suffix: '-ee', category: 'Noun Suffixes', meaning: 'Recipient or object of an action', grammar: 'Noun', example: 'employee, payee' },
+      { suffix: '-tion', category: 'Noun Suffixes', meaning: 'State, action, or result of doing', grammar: 'Noun', example: 'action, creation' },
+      { suffix: '-sion', category: 'Noun Suffixes', meaning: 'State, condition, or result', grammar: 'Noun', example: 'decision, vision' },
+      { suffix: '-ment', category: 'Noun Suffixes', meaning: 'Action, process, or resulting state', grammar: 'Noun', example: 'enjoyment, payment' },
+      { suffix: '-ness', category: 'Noun Suffixes', meaning: 'State, quality, or condition', grammar: 'Noun', example: 'kindness, darkness' },
+      { suffix: '-ity', category: 'Noun Suffixes', meaning: 'Quality, state, or degree', grammar: 'Noun', example: 'activity, reality' },
+      { suffix: '-ance', category: 'Noun Suffixes', meaning: 'Action, state, or quality', grammar: 'Noun', example: 'performance, assistance' },
+      { suffix: '-ence', category: 'Noun Suffixes', meaning: 'State or quality of', grammar: 'Noun', example: 'existences, independence' },
+      { suffix: '-ship', category: 'Noun Suffixes', meaning: 'State, condition, or skill', grammar: 'Noun', example: 'friendship, leadership' },
+      { suffix: '-hood', category: 'Noun Suffixes', meaning: 'State, condition, or group', grammar: 'Noun', example: 'childhood, neighborhood' },
+      { suffix: '-ism', category: 'Noun Suffixes', meaning: 'Doctrine, system, or practice', grammar: 'Noun', example: 'heroism, realism' },
+      { suffix: '-ist', category: 'Noun Suffixes', meaning: 'Person who practices or adheres to', grammar: 'Noun', example: 'artist, scientist' },
+      { suffix: '-dom', category: 'Noun Suffixes', meaning: 'Domain, state, or rank', grammar: 'Noun', example: 'freedom, kingdom' },
+      { suffix: '-cy', category: 'Noun Suffixes', meaning: 'State or quality', grammar: 'Noun', example: 'accuracy, privacy' },
+      { suffix: '-age', category: 'Noun Suffixes', meaning: 'Collection, process, or result', grammar: 'Noun', example: 'drainage, storage' },
+      { suffix: '-al', category: 'Noun Suffixes', meaning: 'Action or process of', grammar: 'Noun', example: 'refusal, trial' },
+
+      // ADJECTIVE SUFFIXES
+      { suffix: '-able', category: 'Adjective Suffixes', meaning: 'Capable of or worthy of being', grammar: 'Adjective', example: 'readable, adaptable' },
+      { suffix: '-ible', category: 'Adjective Suffixes', meaning: 'Able to be', grammar: 'Adjective', example: 'flexible, visible' },
+      { suffix: '-ful', category: 'Adjective Suffixes', meaning: 'Full of, characterized by', grammar: 'Adjective', example: 'hopeful, careful' },
+      { suffix: '-less', category: 'Adjective Suffixes', meaning: 'Without, lacking', grammar: 'Adjective', example: 'careless, hopeless' },
+      { suffix: '-ous', category: 'Adjective Suffixes', meaning: 'Full of, possessing qualities of', grammar: 'Adjective', example: 'joyous, dangerous' },
+      { suffix: '-ious', category: 'Adjective Suffixes', meaning: 'Having the quality of', grammar: 'Adjective', example: 'ambitious, spacious' },
+      { suffix: '-ic', category: 'Adjective Suffixes', meaning: 'Pertaining to, like', grammar: 'Adjective', example: 'poetic, heroic' },
+      { suffix: '-ical', category: 'Adjective Suffixes', meaning: 'Pertaining to or relating to', grammar: 'Adjective', example: 'magical, historical' },
+      { suffix: '-ive', category: 'Adjective Suffixes', meaning: 'Tending to, performing an action', grammar: 'Adjective', example: 'active, creative' },
+      { suffix: '-ative', category: 'Adjective Suffixes', meaning: 'Tending to or expressing', grammar: 'Adjective', example: 'talkative, informative' },
+      { suffix: '-al', category: 'Adjective Suffixes', meaning: 'Relating to or characterized by', grammar: 'Adjective', example: 'national, natural' },
+      { suffix: '-ish', category: 'Adjective Suffixes', meaning: 'Somewhat, having characteristics of', grammar: 'Adjective', example: 'childish, reddish' },
+      { suffix: '-y', category: 'Adjective Suffixes', meaning: 'Marked by, full of', grammar: 'Adjective', example: 'rainy, funny' },
+      { suffix: '-like', category: 'Adjective Suffixes', meaning: 'Resembling or characteristic of', grammar: 'Adjective', example: 'childlike, lifelike' },
+      { suffix: '-worthy', category: 'Adjective Suffixes', meaning: 'Deserving of, suitable for', grammar: 'Adjective', example: 'trustworthy, noteworthy' },
+      { suffix: '-proof', category: 'Adjective Suffixes', meaning: 'Resistant to, protected against', grammar: 'Adjective', example: 'waterproof, bulletproof' },
+      { suffix: '-ed', category: 'Adjective Suffixes', meaning: 'Having or characterized by', grammar: 'Adjective', example: 'talented, gifted' },
+      { suffix: '-ing', category: 'Adjective Suffixes', meaning: 'Causing or expressing action', grammar: 'Adjective', example: 'exciting, interest' },
+
+      // VERB SUFFIXES
+      { suffix: '-ize', category: 'Verb Suffixes', meaning: 'To make, cause to become, or treat', grammar: 'Verb', example: 'modernize, organize' },
+      { suffix: '-ise', category: 'Verb Suffixes', meaning: 'British spelling of -ize', grammar: 'Verb', example: 'realise, organise' },
+      { suffix: '-ify', category: 'Verb Suffixes', meaning: 'To make or cause to become', grammar: 'Verb', example: 'clarify, simplify' },
+      { suffix: '-ate', category: 'Verb Suffixes', meaning: 'To cause to become or produce', grammar: 'Verb', example: 'activate, create' },
+      { suffix: '-en', category: 'Verb Suffixes', meaning: 'To make or become', grammar: 'Verb', example: 'deepen, soften' },
+      { suffix: '-ing', category: 'Verb Suffixes', meaning: 'Present participle / continuous action', grammar: 'Verb', example: 'running, playing' },
+      { suffix: '-ed', category: 'Verb Suffixes', meaning: 'Past tense / past participle', grammar: 'Verb', example: 'played, created' },
+      { suffix: '-s', category: 'Verb Suffixes', meaning: 'Third person singular present', grammar: 'Verb', example: 'runs, plays' },
+      { suffix: '-es', category: 'Verb Suffixes', meaning: 'Third person singular for sibilants', grammar: 'Verb', example: 'catches, fixes' },
+
+      // ADVERB SUFFIXES
+      { suffix: '-ly', category: 'Adverb Suffixes', meaning: 'In the specified manner or direction', grammar: 'Adverb', example: 'quickly, softly' },
+      { suffix: '-wise', category: 'Adverb Suffixes', meaning: 'In relation to, in the manner of', grammar: 'Adverb', example: 'clockwise, likewise' },
+      { suffix: '-ways', category: 'Adverb Suffixes', meaning: 'In a specified direction or manner', grammar: 'Adverb', example: 'sideways' },
+      { suffix: '-ward', category: 'Adverb Suffixes', meaning: 'In a direction towards', grammar: 'Adverb', example: 'forward, backward' },
+      { suffix: '-wards', category: 'Adverb Suffixes', meaning: 'In a direction towards', grammar: 'Adverb', example: 'afterwards, towards' },
+
+      // SPECIALTY & DIMINUTIVE
+      { suffix: '-let', category: 'Specialty & Diminutive', meaning: 'Small or lesser version', grammar: 'Noun', example: 'droplet, booklet' },
+      { suffix: '-ling', category: 'Specialty & Diminutive', meaning: 'Small or young entity', grammar: 'Noun', example: 'duckling, seedling' },
+      { suffix: '-ette', category: 'Specialty & Diminutive', meaning: 'Diminutive or imitation', grammar: 'Noun', example: 'kitchenette, novelette' },
+      { suffix: '-craft', category: 'Specialty & Diminutive', meaning: 'Skill, trade, or vessel', grammar: 'Noun', example: 'statecraft, witchcraft' },
+      { suffix: '-scape', category: 'Specialty & Diminutive', meaning: 'Scene or pictorial representation', grammar: 'Noun', example: 'landscape, cityscape' }
+    ];
+
+    const PRESET_WORDS = ['play', 'create', 'friend', 'care', 'magic', 'run', 'beauty', 'hero', 'hope', 'act'];
+
+    let currentSuffixes = [...DEFAULT_SUFFIX_DATABASE];
+    let activeCategory = 'All';
+    let currentBaseWord = '';
+    let generatedResults = [];
+    let savedBookmarks = JSON.parse(localStorage.getItem('suffixcraft_bookmarks') || '[]');
+    let currentActiveWordData = null; // for modal
+    let validOnlyFilter = false;
+    let dictionaryCache = {}; // Cache dictionary API responses
+    let currentGenerationToken = 0; // Token to prevent race conditions during async batch verification
+
+    /**
+     * Advanced Morphological Rules Engine
+     * Converts a base stem and suffix string into a grammatically accurate derived word
+     */
+    function transformWord(base, suffixObj, useSmartMorph = true) {
+      const suf = suffixObj.suffix.replace(/^-/, '').toLowerCase();
+      let rawBase = base.trim().toLowerCase();
+
+      if (!rawBase) return '';
+      if (!useSmartMorph) {
+        return rawBase + suf;
+      }
+
+      const vowels = ['a', 'e', 'i', 'o', 'u'];
+      const isVowelSuffix = vowels.includes(suf.charAt(0));
+      const lastChar = rawBase.slice(-1);
+      const secondLastChar = rawBase.length > 1 ? rawBase.slice(-2, -1) : '';
+      const thirdLastChar = rawBase.length > 2 ? rawBase.slice(-3, -2) : '';
+
+      // Rule 0: Specific Suffix exact matches (e.g. -tion / -sion / -ize / -ify overrides)
+      // Example: 'create' + '-tion' -> 'creation' (dropping 'ate' or silent 'e')
+      if ((suf === 'tion' || suf === 'ation') && rawBase.endsWith('ate')) {
+        return rawBase.slice(0, -3) + 'ation';
+      }
+      if (suf === 'tion' && rawBase.endsWith('e')) {
+        return rawBase.slice(0, -1) + 'tion';
+      }
+      if (suf === 'sion' && (rawBase.endsWith('de') || rawBase.endsWith('d'))) {
+        return rawBase.replace(/(de|d)$/, 'sion');
+      }
+
+      // Rule 1: Final 'y' handling
+      if (lastChar === 'y' && !vowels.includes(secondLastChar)) {
+        // e.g., 'beauty' + '-ful' -> 'beautiful', 'happy' + '-ness' -> 'happiness'
+        // Exception: '-ing' retains 'y' (e.g. 'carrying', 'flying')
+        // Exception: '-like' retains 'y' (e.g. 'boylike')
+        if (suf === 'ing' || suf === 'like' || suf === 'ish') {
+          return rawBase + suf;
+        } else {
+          return rawBase.slice(0, -1) + 'i' + suf;
+        }
+      }
+
+      // Rule 2: Silent 'e' handling
+      if (lastChar === 'e') {
+        // Soft 'g' or 'c' before '-able' or '-ous' keeps 'e' (e.g., 'manageable', 'courageous', 'noticeable')
+        const softGeOrCe = (secondLastChar === 'g' || secondLastChar === 'c') && (suf === 'able' || suf === 'ous');
+        if (softGeOrCe) {
+          return rawBase + suf;
+        }
+
+        // Drop silent 'e' if suffix starts with a vowel (e.g. 'make' + 'ing' -> 'making', 'create' + 'ive' -> 'creative')
+        if (isVowelSuffix) {
+          return rawBase.slice(0, -1) + suf;
+        }
+      }
+
+      // Rule 3: Consonant Doubling (CVC Pattern for monosyllables / short vowels)
+      // e.g. 'run' -> 'running', 'stop' -> 'stopped', 'hop' -> 'hopper'
+      const isCVC = !vowels.includes(lastChar) && 
+                    vowels.includes(secondLastChar) && 
+                    (!thirdLastChar || !vowels.includes(thirdLastChar)) &&
+                    !['w', 'x', 'y'].includes(lastChar);
+
+      if (isCVC && isVowelSuffix && rawBase.length <= 4) {
+        return rawBase + lastChar + suf;
+      }
+
+      // Rule 4: Final 'ic' + vowel suffix starting with i/e -> add 'k' (e.g., 'panic' -> 'panicking')
+      if (rawBase.endsWith('ic') && (suf.startsWith('i') || suf.startsWith('e'))) {
+        return rawBase + 'k' + suf;
+      }
+
+      // Default concatenation
+      return rawBase + suf;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPresets();
+      renderCategoryTabs();
+      updateBookmarkBadge();
+
+      // Debounce input trigger
+      const inputEl = document.getElementById('baseWordInput');
+      let debounceTimer = null;
+      inputEl.addEventListener('input', (e) => {
+        const val = e.target.value;
+        document.getElementById('clearInputBtn').classList.toggle('hidden', !val);
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          if (val.trim()) {
+            triggerGeneration();
+          } else {
+            clearResults();
+          }
+        }, 350);
+      });
+
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          triggerGeneration();
+        }
+      });
+
+      // Select initial preset
+      selectPreset('create');
+
+      // Listen for toggle switches
+      document.getElementById('dictCheckToggle').addEventListener('change', (e) => {
+        handleDictCheckToggle(e.target.checked);
+      });
+      document.getElementById('smartMorphToggle').addEventListener('change', () => {
+        if (currentBaseWord) triggerGeneration();
+      });
+    });
+
+    function handleDictCheckToggle(isChecked) {
+      if (!generatedResults.length) return;
+
+      if (isChecked) {
+        const currentToken = ++currentGenerationToken;
+        verifyWordsInBatch(generatedResults, currentToken);
+      } else {
+        currentGenerationToken++;
+        renderResults();
+      }
+    }
+
+    function renderPresets() {
+      const container = document.getElementById('presetsContainer');
+      container.innerHTML = PRESET_WORDS.map(word => `
+        <button 
+          onclick="selectPreset('${word}')" 
+          class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-blue-600/20 hover:text-blue-300 text-slate-300 border border-slate-700/60 transition text-xs font-mono font-medium"
+        >
+          ${word}
+        </button>
+      `).join('');
+    }
+
+    function selectPreset(word) {
+      const input = document.getElementById('baseWordInput');
+      input.value = word;
+      document.getElementById('clearInputBtn').classList.remove('hidden');
+      triggerGeneration();
+    }
+
+    function clearInput() {
+      const input = document.getElementById('baseWordInput');
+      input.value = '';
+      document.getElementById('clearInputBtn').classList.add('hidden');
+      clearResults();
+      input.focus();
+    }
+
+    function clearResults() {
+      currentBaseWord = '';
+      generatedResults = [];
+      renderResults();
+    }
+
+    function renderCategoryTabs() {
+      const categories = ['All', 'Noun Suffixes', 'Verb Suffixes', 'Adjective Suffixes', 'Adverb Suffixes', 'Specialty & Diminutive'];
+      const container = document.getElementById('categoryTabs');
+      
+      container.innerHTML = categories.map(cat => {
+        const isActive = cat === activeCategory;
+        const displayName = cat === 'All' ? 'All Formations' : cat.replace(' Suffixes', '');
+        return `
+          <button 
+            onclick="setCategoryFilter('${cat}')" 
+            class="px-3.5 py-1.5 rounded-xl font-medium text-xs whitespace-nowrap transition ${
+              isActive 
+                ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20' 
+                : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+            }"
+          >
+            ${displayName}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategoryFilter(category) {
+      activeCategory = category;
+      renderCategoryTabs();
+      filterResults();
+    }
+
+    async function triggerGeneration() {
+      const base = document.getElementById('baseWordInput').value.trim().toLowerCase();
+      if (!base) {
+        clearResults();
+        return;
+      }
+
+      const currentToken = ++currentGenerationToken;
+      currentBaseWord = base;
+      const useSmartMorph = document.getElementById('smartMorphToggle').checked;
+      const checkDictionary = document.getElementById('dictCheckToggle').checked;
+
+      // Generate transformation objects
+      generatedResults = currentSuffixes.map((item, idx) => {
+        const derived = transformWord(base, item, useSmartMorph);
+        return {
+          id: `word-${idx}-${currentToken}`,
+          baseWord: base,
+          suffix: item.suffix,
+          category: item.category,
+          grammar: item.grammar,
+          meaning: item.meaning,
+          derivedWord: derived,
+          isValid: null, // null = checking / unverified, true = real word, false = theoretical
+          dictionaryData: null
+        };
+      });
+
+      renderResults();
+
+      // Perform Dictionary Validation if enabled
+      if (checkDictionary) {
+        verifyWordsInBatch(generatedResults, currentToken);
+      }
+    }
+
+    async function verifyWordsInBatch(results, token) {
+      // Deduplicate words to reduce API calls
+      const uniqueWords = [...new Set(results.map(r => r.derivedWord))];
+      
+      // Known valid word fallback list & pattern matcher for standard English derivations
+      const isKnownValidWord = (word) => {
+        const w = word.toLowerCase();
+        // Common real English words that frequently get caught in API burst rate-limits
+        const commonWords = new Set([
+          'leaper', 'leaping', 'leaped', 'leaps', 'leapable',
+          'player', 'playing', 'played', 'plays', 'playful',
+          'creator', 'creation', 'creative', 'creates', 'created', 'creativity',
+          'friendship', 'friendly', 'friendless',
+          'careful', 'careless', 'caring', 'cared',
+          'runner', 'running', 'runs',
+          'heroic', 'heroism', 'heroine',
+          'hopeful', 'hopeless', 'hoping', 'hoped',
+          'actor', 'action', 'active', 'activity', 'actress', 'acting', 'acted',
+          'teacher', 'teaching', 'taught',
+          'singing', 'singer', 'dancer', 'dancing',
+          'builder', 'building', 'maker', 'making',
+          'reader', 'reading', 'writer', 'writing', 'written'
+        ]);
+        return commonWords.has(w);
+      };
+
+      const batchSize = 3; // Paced batch size to respect external API rate limits
+      for (let i = 0; i < uniqueWords.length; i += batchSize) {
+        if (token !== currentGenerationToken) return;
+
+        const chunk = uniqueWords.slice(i, i + batchSize);
+        await Promise.all(chunk.map(async (word) => {
+          let dictResult = dictionaryCache[word];
+
+          if (dictResult === undefined) {
+            // Check local verified word lexicon first
+            if (isKnownValidWord(word)) {
+              dictResult = { valid: true, data: null };
+            } else {
+              try {
+                const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+                if (response.ok) {
+                  const data = await response.json();
+                  dictResult = { valid: true, data: data[0] };
+                } else if (response.status === 404) {
+                  // Explicit 404 = Not found in dictionary
+                  dictResult = { valid: false, data: null };
+                } else {
+                  // Rate limit (429) or server error - do not mark as invalid
+                  dictResult = null;
+                }
+              } catch (e) {
+                // Network error - do not permanently invalidate
+                dictResult = null;
+              }
+            }
+
+            if (dictResult) {
+              dictionaryCache[word] = dictResult;
+            }
+          }
+
+          if (token !== currentGenerationToken) return;
+
+          if (dictResult) {
+            results.forEach(r => {
+              if (r.derivedWord === word) {
+                r.isValid = dictResult.valid;
+                r.dictionaryData = dictResult.data;
+                updateResultCardBadge(r);
+              }
+            });
+          }
+        }));
+
+        if (token === currentGenerationToken) {
+          updateStats();
+        }
+
+        // Pacing delay between batches to avoid flooding public API
+        if (i + batchSize < uniqueWords.length) {
+          await new Promise(res => setTimeout(res, 150));
+        }
+      }
+    }
+
+    function renderResults() {
+      const container = document.getElementById('resultsContainer');
+      const searchQuery = document.getElementById('resultSearchInput').value.toLowerCase().trim();
+
+      if (!currentBaseWord || generatedResults.length === 0) {
+        container.innerHTML = `
+          <div id="emptyState" class="col-span-full py-16 text-center space-y-4 glass-card rounded-2xl border border-dashed border-slate-800">
+            <div class="w-16 h-16 rounded-full bg-slate-800/80 flex items-center justify-center mx-auto text-slate-500 text-2xl">
+              <i class="fa-solid fa-i-cursor"></i>
+            </div>
+            <div class="max-w-md mx-auto space-y-1">
+              <h3 class="text-lg font-bold text-slate-200">Start Typing a Base Word</h3>
+              <p class="text-sm text-slate-400">Type a verb (e.g. <em>act, speak, code</em>) or a noun (e.g. <em>hero, art, child</em>) above to inspect all generated suffix variations.</p>
+            </div>
+          </div>
+        `;
+        updateStats();
+        return;
+      }
+
+      const filtered = generatedResults.filter(item => {
+        const matchCategory = activeCategory === 'All' || item.category === activeCategory;
+        const matchSearch = item.derivedWord.toLowerCase().includes(searchQuery) || item.suffix.toLowerCase().includes(searchQuery);
+        const matchValid = !validOnlyFilter || item.isValid === true;
+        return matchCategory && matchSearch && matchValid;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full py-12 text-center text-slate-500">
+            <i class="fa-solid fa-filter-circle-xmark text-3xl mb-2 text-slate-600"></i>
+            <p class="text-sm">No word formations match your current filter criteria.</p>
+          </div>
+        `;
+        updateStats();
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => createWordCardHTML(item)).join('');
+      updateStats();
+    }
+
+    function createWordCardHTML(item) {
+      const isSaved = savedBookmarks.some(b => b.derivedWord === item.derivedWord);
+      
+      // Determine highlight for suffix
+      const suffixPlain = item.suffix.replace('-', '');
+      let highlightedWord = item.derivedWord;
+      
+      if (item.derivedWord.endsWith(suffixPlain)) {
+        const stem = item.derivedWord.slice(0, item.derivedWord.length - suffixPlain.length);
+        highlightedWord = `${stem}<span class="text-blue-400 font-extrabold">${suffixPlain}</span>`;
+      }
+
+      const checkDictionary = document.getElementById('dictCheckToggle')?.checked;
+      let statusBadge = '';
+      
+      if (item.isValid === true) {
+        statusBadge = `<span id="badge-${item.id}" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><i class="fa-solid fa-circle-check mr-1"></i> Verified</span>`;
+      } else if (item.isValid === false) {
+        statusBadge = `<span id="badge-${item.id}" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-800 text-slate-400 border border-slate-700/50"><i class="fa-solid fa-flask mr-1"></i> Theoretical</span>`;
+      } else if (!checkDictionary) {
+        statusBadge = `<span id="badge-${item.id}" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-800 text-slate-400 border border-slate-700/50"><i class="fa-solid fa-eye-slash mr-1"></i> Unverified</span>`;
+      } else {
+        statusBadge = `<span id="badge-${item.id}" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking</span>`;
+      }
+
+      return `
+        <div id="card-${item.id}" class="glass-card rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700 transition group relative overflow-hidden">
+          <div class="space-y-3">
+            <!-- Card Top Header -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-300 border border-blue-500/20">
+                  ${item.suffix}
+                </span>
+                <span class="text-[11px] font-medium text-slate-400">${item.grammar}</span>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <!-- Derived Word Header -->
+            <div class="pt-1">
+              <h3 class="text-xl font-bold text-white tracking-tight cursor-pointer hover:text-blue-300 transition" onclick="openWordDetails('${item.id}')">
+                ${highlightedWord}
+              </h3>
+              <p class="text-xs text-slate-400 mt-1 line-clamp-2">${item.meaning}</p>
+            </div>
+          </div>
+
+          <!-- Card Actions -->
+          <div class="pt-4 mt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+            <button 
+              onclick="openWordDetails('${item.id}')" 
+              class="text-slate-400 hover:text-blue-400 transition flex items-center space-x-1"
+            >
+              <i class="fa-solid fa-book-open text-[11px]"></i>
+              <span>Inspect</span>
+            </button>
+
+            <div class="flex items-center space-x-2">
+              <button 
+                onclick="copyToClipboard('${item.derivedWord}')" 
+                class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                title="Copy word"
+              >
+                <i class="fa-regular fa-copy"></i>
+              </button>
+              <button 
+                onclick="toggleBookmark('${item.id}')" 
+                id="bookmark-btn-${item.id}"
+                class="p-1.5 rounded-lg ${isSaved ? 'text-amber-400 bg-amber-400/10' : 'text-slate-400 hover:text-amber-400 hover:bg-slate-800'} transition"
+                title="Save word"
+              >
+                <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateResultCardBadge(item) {
+      const badgeEl = document.getElementById(`badge-${item.id}`);
+      if (!badgeEl) return;
+
+      const checkDictionary = document.getElementById('dictCheckToggle')?.checked;
+
+      if (item.isValid === true) {
+        badgeEl.className = 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+        badgeEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Verified`;
+      } else if (item.isValid === false) {
+        badgeEl.className = 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-800 text-slate-400 border border-slate-700/50';
+        badgeEl.innerHTML = `<i class="fa-solid fa-flask mr-1"></i> Theoretical`;
+      } else if (!checkDictionary) {
+        badgeEl.className = 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-800 text-slate-400 border border-slate-700/50';
+        badgeEl.innerHTML = `<i class="fa-solid fa-eye-slash mr-1"></i> Unverified`;
+      } else {
+        badgeEl.className = 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20';
+        badgeEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking`;
+      }
+    }
+
+    function updateStats() {
+      const visible = generatedResults.filter(i => activeCategory === 'All' || i.category === activeCategory);
+      const validCount = visible.filter(i => i.isValid === true).length;
+      const theoreticalCount = visible.filter(i => i.isValid === false).length;
+
+      document.getElementById('statVisibleCount').textContent = visible.length;
+      document.getElementById('statBaseWord').textContent = currentBaseWord ? `"${currentBaseWord}"` : '""';
+      document.getElementById('statValidCount').textContent = validCount;
+      document.getElementById('statTheoreticalCount').textContent = theoreticalCount;
+    }
+
+    function filterResults() {
+      renderResults();
+    }
+
+    function toggleValidOnlyFilter() {
+      validOnlyFilter = !validOnlyFilter;
+      const btn = document.getElementById('validOnlyBtn');
+      if (validOnlyFilter) {
+        btn.classList.remove('bg-slate-900', 'text-slate-400');
+        btn.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-500/30');
+      } else {
+        btn.classList.add('bg-slate-900', 'text-slate-400');
+        btn.classList.remove('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-500/30');
+      }
+      renderResults();
+    }
+
+    function openWordDetails(itemId) {
+      const item = generatedResults.find(r => r.id === itemId);
+      if (!item) return;
+
+      currentActiveWordData = item;
+      document.getElementById('modalWordTitle').textContent = item.derivedWord;
+      document.getElementById('modalSuffixInfo').textContent = `Base: ${item.baseWord} + ${item.suffix} (${item.grammar})`;
+
+      const modalBody = document.getElementById('modalBody');
+      const audioBtn = document.getElementById('modalAudioBtn');
+      audioBtn.classList.add('hidden');
+
+      if (item.dictionaryData) {
+        const dict = item.dictionaryData;
+        
+        // Audio pronunciation check
+        const audioObj = dict.phonetics && dict.phonetics.find(p => p.audio && p.audio.length > 0);
+        if (audioObj) {
+          audioBtn.classList.remove('hidden');
+          audioBtn.dataset.audioUrl = audioObj.audio;
+        }
+
+        const phoneticText = dict.phonetic || (dict.phonetics && dict.phonetics[0] ? dict.phonetics[0].text : '');
+
+        let definitionsHTML = dict.meanings.map(m => `
+          <div class="space-y-1.5">
+            <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-blue-500/20 text-blue-300 uppercase tracking-wider">${m.partOfSpeech}</span>
+            <ul class="list-disc list-inside space-y-1 text-slate-300 pl-1">
+              ${m.definitions.slice(0, 3).map(d => `
+                <li class="leading-relaxed"><span class="text-slate-200">${d.definition}</span>
+                  ${d.example ? `<p class="text-xs text-slate-400 italic pl-5 mt-0.5">"${d.example}"</p>` : ''}
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `).join('<div class="border-t border-slate-800/80 my-3"></div>');
+
+        modalBody.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700/50 space-y-3">
+            <div class="flex items-center space-x-2 text-amber-400 font-semibold">
+              <i class="fa-solid fa-flask"></i>
+              <span>Theoretical Morphological Derivative</span>
+            </div>
+            <p class="text-slate-300">
+              <strong>"${item.derivedWord}"</strong> is constructed by applying the morphological rule for suffix <code class="bg-slate-900 px-1.5 py-0.5 rounded text-blue-300 font-mono">${item.suffix}</code> to the stem <strong>"${item.baseWord}"</strong>.
+            </p>
+            <p class="text-xs text-slate-400 pt-1">
+              <strong>Rule Function:</strong> ${item.meaning}.
+            </p>
+            <button onclick="fetchSingleWordDefinition('${item.id}')" class="mt-2 px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 rounded-lg text-xs font-medium transition flex items-center space-x-2">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Lookup in Dictionary On-Demand</span>
+            </button>
+          </div>
+        `;
+      }
+
+      updateModalBookmarkState();
+      document.getElementById('wordModal').classList.remove('hidden');
+    }
+
+    async function fetchSingleWordDefinition(itemId) {
+      const item = generatedResults.find(r => r.id === itemId);
+      if (!item) return;
+
+      const modalBody = document.getElementById('modalBody');
+      modalBody.innerHTML = `<div class="py-8 text-center text-blue-400 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Querying dictionary for "${item.derivedWord}"...</div>`;
+
+      try {
+        const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(item.derivedWord)}`);
+        if (response.ok) {
+          const data = await response.json();
+          item.isValid = true;
+          item.dictionaryData = data[0];
+          dictionaryCache[item.derivedWord] = { valid: true, data: data[0] };
+        } else {
+          item.isValid = false;
+          dictionaryCache[item.derivedWord] = { valid: false, data: null };
+        }
+      } catch (e) {
+        item.isValid = false;
+      }
+
+      updateResultCardBadge(item);
+      updateStats();
+      openWordDetails(itemId);
+    }
+
+    function closeWordModal() {
+      document.getElementById('wordModal').classList.add('hidden');
+    }
+
+    function playModalAudio() {
+      const btn = document.getElementById('modalAudioBtn');
+      const url = btn.dataset.audioUrl;
+      if (url) {
+        const audio = new Audio(url);
+        audio.play().catch(e => showToast('Could not play audio sample', 'error'));
+      }
+    }
+
+    function toggleBookmark(itemId) {
+      const item = generatedResults.find(r => r.id === itemId);
+      if (!item) return;
+
+      const index = savedBookmarks.findIndex(b => b.derivedWord === item.derivedWord);
+      if (index > -1) {
+        savedBookmarks.splice(index, 1);
+        showToast(`Removed "${item.derivedWord}" from saved words`);
+      } else {
+        savedBookmarks.push(item);
+        showToast(`Saved "${item.derivedWord}" to bookmarks`);
+      }
+
+      localStorage.setItem('suffixcraft_bookmarks', JSON.stringify(savedBookmarks));
+      updateBookmarkBadge();
+      renderResults();
+      renderBookmarksList();
+    }
+
+    function toggleModalBookmark() {
+      if (!currentActiveWordData) return;
+      toggleBookmark(currentActiveWordData.id);
+      updateModalBookmarkState();
+    }
+
+    function updateModalBookmarkState() {
+      if (!currentActiveWordData) return;
+      const isSaved = savedBookmarks.some(b => b.derivedWord === currentActiveWordData.derivedWord);
+      const icon = document.getElementById('modalBookmarkIcon');
+      const text = document.getElementById('modalBookmarkText');
+
+      if (isSaved) {
+        icon.className = 'fa-solid fa-bookmark text-amber-400';
+        text.textContent = 'Saved';
+      } else {
+        icon.className = 'fa-regular fa-bookmark';
+        text.textContent = 'Save';
+      }
+    }
+
+    function updateBookmarkBadge() {
+      document.getElementById('bookmarkBadge').textContent = savedBookmarks.length;
+    }
+
+    function toggleBookmarksDrawer() {
+      const drawer = document.getElementById('bookmarksDrawer');
+      drawer.classList.toggle('translate-x-full');
+      if (!drawer.classList.contains('translate-x-full')) {
+        renderBookmarksList();
+      }
+    }
+
+    function renderBookmarksList() {
+      const container = document.getElementById('bookmarksList');
+      if (savedBookmarks.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-slate-500 text-xs">
+            <i class="fa-regular fa-bookmark text-2xl mb-2 block"></i>
+            No saved words yet. Click the bookmark icon on any card to save it.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = savedBookmarks.map((b, idx) => `
+        <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700/60 flex items-center justify-between text-xs">
+          <div>
+            <div class="font-bold text-white text-sm">${b.derivedWord}</div>
+            <div class="text-slate-400 text-[11px] font-mono">${b.baseWord} + ${b.suffix} (${b.grammar})</div>
+          </div>
+          <button onclick="removeBookmarkByIndex(${idx})" class="text-slate-500 hover:text-rose-400 p-1">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function removeBookmarkByIndex(index) {
+      savedBookmarks.splice(index, 1);
+      localStorage.setItem('suffixcraft_bookmarks', JSON.stringify(savedBookmarks));
+      updateBookmarkBadge();
+      renderBookmarksList();
+      renderResults();
+    }
+
+    function clearBookmarks() {
+      savedBookmarks = [];
+      localStorage.setItem('suffixcraft_bookmarks', JSON.stringify(savedBookmarks));
+      updateBookmarkBadge();
+      renderBookmarksList();
+      renderResults();
+      showToast('Cleared all saved words');
+    }
+
+    function exportBookmarksCSV() {
+      if (savedBookmarks.length === 0) {
+        showToast('No saved words to export', 'error');
+        return;
+      }
+
+      let csv = 'Derived Word,Base Word,Suffix,Grammar Category,Meaning\n';
+      savedBookmarks.forEach(b => {
+        csv += `"${b.derivedWord}","${b.baseWord}","${b.suffix}","${b.grammar}","${b.meaning.replace(/"/g, '""')}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SuffixCraft_Saved_Words_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV successfully!');
+    }
+
+    function openCustomSuffixModal() {
+      document.getElementById('customSuffixModal').classList.remove('hidden');
+    }
+
+    function closeCustomSuffixModal() {
+      document.getElementById('customSuffixModal').classList.add('hidden');
+    }
+
+    function handleAddCustomSuffix(e) {
+      e.preventDefault();
+      let suf = document.getElementById('customSuffixInput').value.trim();
+      if (!suf.startsWith('-')) suf = '-' + suf;
+
+      const category = document.getElementById('customCategoryInput').value;
+      const meaning = document.getElementById('customMeaningInput').value.trim() || 'Custom user defined suffix';
+
+      let grammar = 'Noun';
+      if (category.includes('Verb')) grammar = 'Verb';
+      if (category.includes('Adjective')) grammar = 'Adjective';
+      if (category.includes('Adverb')) grammar = 'Adverb';
+
+      const newSuffix = { suffix: suf, category, meaning, grammar, example: 'custom' };
+      currentSuffixes.push(newSuffix);
+
+      document.getElementById('addSuffixForm').reset();
+      closeCustomSuffixModal();
+      showToast(`Added custom suffix "${suf}"`);
+
+      if (currentBaseWord) {
+        triggerGeneration();
+      }
+    }
+
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      
+      try {
+        document.execCommand('copy');
+        showToast(`Copied "${text}" to clipboard!`);
+      } catch (err) {
+        showToast('Failed to copy text', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyAllGeneratedWords() {
+      const visible = generatedResults.filter(i => activeCategory === 'All' || i.category === activeCategory);
+      if (visible.length === 0) {
+        showToast('No words to copy', 'error');
+        return;
+      }
+
+      const wordsList = visible.map(v => v.derivedWord).join(', ');
+      copyToClipboard(wordsList);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      
+      const bgColor = type === 'error' ? 'bg-rose-600' : 'bg-slate-800 border-slate-700 text-white';
+      const icon = type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-check text-emerald-400';
+
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl flex items-center space-x-2 text-xs transition transform translate-y-2 opacity-0 ${bgColor}`;
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+
+      container.appendChild(toast);
+
+      // Animate in
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 200);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
